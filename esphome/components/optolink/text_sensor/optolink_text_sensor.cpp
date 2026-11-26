@@ -93,9 +93,13 @@ void OptolinkTextSensor::datapoint_value_changed(uint32_t value) {
     case TEXT_SENSOR_TYPE_DEVICE_INFO: {
       uint8_t *bytes = (uint8_t *) &value;
       uint16_t tmp = esphome::byteswap(*((uint16_t *) bytes));
-      std::string geraetekennung = esphome::format_hex_pretty(&tmp, 1);
-      std::string hardware_revision = esphome::format_hex_pretty((uint8_t *) bytes + 2, 1);
-      std::string software_index = esphome::format_hex_pretty((uint8_t *) bytes + 3, 1);
+      char hex_buf[3];
+      snprintf(hex_buf, sizeof(hex_buf), "%02X", tmp);
+      std::string geraetekennung = hex_buf;
+      snprintf(hex_buf, sizeof(hex_buf), "%02X", ((uint8_t *) bytes)[2]);
+      std::string hardware_revision = hex_buf;
+      snprintf(hex_buf, sizeof(hex_buf), "%02X", ((uint8_t *) bytes)[3]);
+      std::string software_index = hex_buf;
       publish_state("Device ID: " + geraetekennung + "|Hardware Revision: " + hardware_revision +
                     "|Software Index: " + software_index);
     } break;
